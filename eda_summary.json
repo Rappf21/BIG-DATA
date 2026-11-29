@@ -1,0 +1,66 @@
+{
+  "spark_version": "3.5.5",
+  "cores": 2,
+  "ukuran_file_gib": {
+    "2019-Oct": 5.28,
+    "2019-Nov": 8.39
+  },
+  "total_baris": 109950743,
+  "baris_per_file": {
+    "2019-Nov.csv": 67501979,
+    "2019-Oct.csv": 42448764
+  },
+  "missing_value": {
+    "event_time": 0,
+    "event_type": 0,
+    "product_id": 0,
+    "category_id": 0,
+    "category_code": 35413780,
+    "brand": 15331243,
+    "price": 0,
+    "user_id": 0,
+    "user_session": 12
+  },
+  "string_kosong": {
+    "event_time": 0,
+    "event_type": 0,
+    "category_code": 0,
+    "brand": 0,
+    "user_session": 0
+  },
+  "timestamp_gagal_parse": 0,
+  "rentang_waktu": [
+    "2019-10-01 00:00:00",
+    "2019-11-30 23:59:59"
+  ],
+  "harga": {
+    "price_min": 0.0,
+    "price_max": 2574.07,
+    "price_mean": 291.63480233260026,
+    "price_std": 356.6799709149104,
+    "price_le_0": 256761
+  },
+  "harga_kuartil": [
+    67.96,
+    164.88,
+    360.11
+  ],
+  "perkiraan_unik": {
+    "uniq_user": 5927026,
+    "uniq_product": 207969,
+    "uniq_session": 22303598,
+    "uniq_brand": 4452,
+    "uniq_category": 686
+  },
+  "distribusi_event": {
+    "view": 104335509,
+    "cart": 3955446,
+    "purchase": 1659788
+  },
+  "baris_duplikat": 130739,
+  "waktu_eksekusi_detik": {
+    "profil_kolom": 526.96,
+    "agregasi_harian": 334.45,
+    "hitung_duplikat": 570.12
+  }
+}
