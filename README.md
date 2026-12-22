@@ -41,7 +41,7 @@ Dataset **tidak** disimpan di repositori ini (ukuran dan lisensi). Notebook meng
 │                   ▼                                                                  │
 │                 GOLD    hourly_funnel · brand_revenue · category_conversion ·        │
 │                         session_summary                                              │
-│                   │  04: benchmark E1–E7                                             │
+│                   │  04–05: benchmark E1–E8                                          │
 │                   ▼                                                                  │
 │                 Hasil   grafik · results.csv · RINGKASAN_BENCHMARK.md                │
 └─────────────────────────────────────────────────────────────────────────────────────┘
@@ -58,7 +58,8 @@ BIG-DATA/
 │   ├── 01_ingestion_eda.ipynb      Pekan 10  · ingestion, schema, missing value, duplikat
 │   ├── 02_etl_silver.ipynb         Pekan 11  · ETL CSV → Parquet bersih
 │   ├── 03_gold_analytics.ipynb     Pekan 11–12 · in-memory analytics, 4 tabel gold
-│   └── 04_benchmark.ipynb          Pekan 12  · benchmark E1–E7
+│   ├── 04_benchmark.ipynb          Pekan 12  · benchmark E1–E7
+│   └── 05_cache_benefit.ipynb      Pekan 12  · E8: kapan cache menguntungkan
 ├── src/
 │   └── pipeline.py                 modul bersama: ETL, query, metrik Spark, alat benchmark
 ├── results/
@@ -76,7 +77,7 @@ BIG-DATA/
 Semua notebook dijalankan di **Google Colab** dengan **Runtime → Run all**.
 
 1. Siapkan token Kaggle (`kaggle.json`): Kaggle → Settings → API → *Create Legacy API Key*.
-2. Jalankan notebook **berurutan**: 01 → 02 → 03 → 04. Saat diminta, upload `kaggle.json` dan izinkan akses Google Drive.
+2. Jalankan notebook **berurutan**: 01 → 02 → 03 → 04 → 05. Saat diminta, upload `kaggle.json` dan izinkan akses Google Drive.
 3. Notebook 02 menyimpan silver ke Google Drive, sehingga notebook 03 dan 04 cukup menyalinnya tanpa ETL ulang. Jika ruang Drive tidak cukup, notebook 03/04 menjalankan ETL sendiri secara otomatis.
 
 | Notebook | Perkiraan waktu (Colab gratis) |
@@ -85,8 +86,9 @@ Semua notebook dijalankan di **Google Colab** dengan **Runtime → Run all**.
 | 02 · ETL silver | ±30–45 menit |
 | 03 · Gold analytics | ±20–30 menit |
 | 04 · Benchmark | ±2–3 jam (bisa dilanjutkan jika sesi terputus) |
+| 05 · E8 cache | ±45 menit |
 
-Notebook 02–04 mengambil `src/pipeline.py` langsung dari repositori ini, jadi file tersebut harus ada di branch `main`.
+Notebook 02–05 mengambil `src/pipeline.py` langsung dari repositori ini, jadi file tersebut harus ada di branch `main`.
 
 ## Optimasi yang diterapkan
 
@@ -128,6 +130,7 @@ Notebook 02–04 mengambil `src/pipeline.py` langsung dari repositori ini, jadi 
 | E5 | Ukuran data | 7 hari, Oktober, Oktober + November |
 | E6 | Optimasi partisi | `partitionBy(event_date)` vs Parquet tanpa partisi |
 | E7 | Paralelisme | `local[1]` vs `local[2]` |
+| E8 | Manfaat cache saat sumber mahal | CSV Oktober + transformasi: tanpa cache vs MEMORY_ONLY (notebook 05) |
 
 Metodologi: satu variabel diubah per eksperimen, setiap variasi diulang 3 kali dan dilaporkan median, E2 dan E7 dijalankan di proses terpisah (JVM baru per run), dan hasil disimpan setelah setiap run.
 
