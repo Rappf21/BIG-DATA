@@ -223,6 +223,26 @@ def clean_events(raw):
     return df
 
 
+def workset_from_raw(raw):
+    """Working set (6 kolom) yang dihitung langsung dari CSV mentah, untuk E8.
+    Setiap kali dipakai tanpa cache, Spark harus mem-parse ulang seluruh CSV
+    dan mengulang transformasinya (lineage mahal)."""
+    from pyspark.sql import functions as F
+    ts = F.to_timestamp(F.regexp_replace("event_time", " UTC$", ""), "yyyy-MM-dd HH:mm:ss")
+    category = F.expr("coalesce(nullif(trim(category_code), ''), 'unknown')")
+    return (raw
+            .withColumn("event_ts", ts)
+            .where(F.col("event_ts").isNotNull()
+                   & F.col("user_session").isNotNull()
+                   & (F.col("price") > 0))
+            .select(F.to_date("event_ts").alias("event_date"),
+                    F.hour("event_ts").alias("event_hour"),
+                    "event_type",
+                    F.expr("coalesce(nullif(lower(trim(brand)), ''), 'unknown')").alias("brand"),
+                    F.element_at(F.split(category, r"\."), 1).alias("category_main"),
+                    "price"))
+
+
 def write_silver(df, path=SILVER_LOCAL):
     """Menulis silver sebagai Parquet (snappy) yang dipartisi per event_date.
     Karena setiap tanggal ada di satu partisi Spark, setiap folder tanggal
@@ -685,6 +705,10 @@ EXPERIMENTS = {
     "E7": {"judul": "E7 · Paralelisme: local[1] vs local[2]",
            "metrics": ["total_s", "wall_s", "speedup", "efisiensi"],
            "chart": "total_s", "ylabel": "Waktu Q1+Q2+Q3 (detik)"},
+    "E8": {"judul": "E8 · Cache saat sumber mahal: CSV Oktober + transformasi",
+           "metrics": ["load_s", "q1_funnel_s", "q2_brand_s", "q3_category_s", "total_s",
+                       "total_incl_load_s", "fraction_cached", "memory_gib"],
+           "chart": "total_incl_load_s", "ylabel": "Waktu muat cache + Q1–Q3 (detik)"},
 }
 
 # Palet kategorikal tervalidasi (slot 1-3, aman untuk buta warna)
